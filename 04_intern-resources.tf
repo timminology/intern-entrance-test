@@ -1,29 +1,9 @@
-terraform {
-  required_version = ">= 1.0.0"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-  }
-}
-
-provider "aws" {
-  region = "ap-southeast-1" # Adjust to your testing region
-}
-
-# Variable populated by your terraform.tfvars file
-variable "candidate_names" {
-  type        = list(string)
-  description = "List of unique candidate prefixes"
-}
-
 # =====================================================================
 # 1. SHARED S3 STORAGE (Common asset source)
 # =====================================================================
 resource "aws_s3_bucket" "shared_assets" {
   bucket_prefix = "intern-challenge-shared-assets-"
-  force_destroy = true 
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_public_access_block" "private_gate" {
@@ -174,18 +154,6 @@ resource "aws_lambda_function" "grader" {
   role             = aws_iam_role.grader_lambda_role.arn
   handler          = "lambda_function.lambda_handler"
   runtime          = "python3.11"
-  timeout          = 15 
+  timeout          = 15
   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-}
-
-# =====================================================================
-# 5. ENVIRONMENT OUTPUT DATA
-# =====================================================================
-output "common_s3_bucket_name" {
-  value = aws_s3_bucket.shared_assets.id
-}
-
-output "shared_internet_gateway_id" {
-  description = "Provide this ID to the candidates so they can route their traffic to it"
-  value       = aws_internet_gateway.igw.id
 }

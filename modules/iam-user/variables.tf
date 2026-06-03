@@ -1,3 +1,3 @@
-variable "user-count" {}
+variable "candidate" {}
 
 variable "group-name" {}
