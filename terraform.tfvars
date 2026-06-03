@@ -1,0 +1,1 @@
+candidate_names = ["candidate1"]

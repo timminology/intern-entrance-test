@@ -1,0 +1,44 @@
+🔑 Step-by-Step Passing Conditions
+Step 1: IAM Role Creation
+What Lambda looks for: An IAM Role named exactly <prefix>-ssm-role.
+
+Passing Condition: The role must exist, and its list of attached policies must include the AWS-managed policy AmazonSSMManagedInstanceCore.
+
+Step 2: EC2 Provisioning Verification
+What Lambda looks for: A running EC2 instance with an active tag where Key=Name and Value=<prefix>-web-server.
+
+Passing Condition: The instance's IamInstanceProfile configuration must be active and mapped directly to the <prefix>-ssm-role created in Step 1.
+
+Step 3: Route Table IGW Routing Setup
+What Lambda looks for: A Route Table tagged with Name=<prefix>-route-table.
+
+Passing Condition 1: The Route Table's routing array must contain a destination for 0.0.0.0/0 targeting an active Internet Gateway ID (e.g., igw-xxxxxxxx).
+
+Passing Condition 2: The AWS Systems Manager service must report the instance's PingStatus as Online. (This proves the outbound network path to the AWS SSM endpoints is fully functional).
+
+Step 4: S3 Asset Download
+What Lambda looks for: The presence of the website code on the candidate's server.
+
+Passing Condition: Lambda sends an internal SSM RunCommand to the instance executing the shell check: [ -f /home/ssm-user/index.html ]. To pass, the terminal output returned to Lambda must explicitly contain the string FOUND.
+
+Step 5: Apache Public Web Server
+What Lambda looks for: A working, publicly reachable website.
+
+Passing Condition 1: The candidate's EC2 instance must have a valid PublicIpAddress assigned.
+
+Passing Condition 2: The Lambda function runs a standard Python network request (urllib.request.urlopen) targeting http://<candidate-public-ip>. The request must return a successful HTTP status code of 200 within a 3-second timeout window. (This automatically proves Apache is running, the file was moved to /var/www/html/, and Inbound Port 80 is wide open in the Security Group).
+
+TO RUN LAMBDA FUNCTION 
+1. In Lambda Function > Test
+2. Create Test Event
+
+Event JSON:
+{
+  "prefix": "tavera-timothy"
+}
+3. Save Test Event and Run
+
+
+Cleanup
+1. Delete EC2 instance
+2. Delete IAM Role
