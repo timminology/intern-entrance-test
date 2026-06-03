@@ -1,44 +1,81 @@
-🔑 Step-by-Step Passing Conditions
-Step 1: IAM Role Creation
-What Lambda looks for: An IAM Role named exactly <prefix>-ssm-role.
+===============================================================================
+                       AWS INFRASTRUCTURE CHALLENGE
+                            CANDIDATE INSTRUCTIONS
+===============================================================================
 
-Passing Condition: The role must exist, and its list of attached policies must include the AWS-managed policy AmazonSSMManagedInstanceCore.
+Welcome to the Cloud Internship practical evaluation. You are tasked with 
+building a public-facing, single-instance web architecture within AWS according 
+to the strict structural specifications detailed below. 
 
-Step 2: EC2 Provisioning Verification
-What Lambda looks for: A running EC2 instance with an active tag where Key=Name and Value=<prefix>-web-server.
+Your environment will be programmatically audited upon completion. All resource 
+names, tags, and configurations must match your assigned candidate prefix exactly.
 
-Passing Condition: The instance's IamInstanceProfile configuration must be active and mapped directly to the <prefix>-ssm-role created in Step 1.
+-------------------------------------------------------------------------------
+0. ASSIGNED PARAMETERS
+-------------------------------------------------------------------------------
+* Your Unique Candidate Prefix: [lastname-firstname, e.g., tavera-timothy]
+* Target AWS Region: ap-southeast-1
+* Shared S3 Assets Bucket: [PROCTOR WILL PROVIDE]
 
-Step 3: Route Table IGW Routing Setup
-What Lambda looks for: A Route Table tagged with Name=<prefix>-route-table.
+Throughout this document, replace '<prefix>' with your actual assigned identifier.
 
-Passing Condition 1: The Route Table's routing array must contain a destination for 0.0.0.0/0 targeting an active Internet Gateway ID (e.g., igw-xxxxxxxx).
+-------------------------------------------------------------------------------
+1. IAM PROFILE SPECIFICATIONS
+-------------------------------------------------------------------------------
+* Task: Create an IAM Role that would allow you to access the EC2 instance without the use of SSH.
+* Role Name (Exact): <prefix>-ssm-role
 
-Passing Condition 2: The AWS Systems Manager service must report the instance's PingStatus as Online. (This proves the outbound network path to the AWS SSM endpoints is fully functional).
+-------------------------------------------------------------------------------
+2. COMPUTE & OPERATING SYSTEM CONFIGURATION
+-------------------------------------------------------------------------------
+* Task: Provision a single virtual machine instance.
+* EC2 Instance Type: t3.micro
+* Operating System (AMI): Amazon Linux 2023
+* Subnet: <prefix>-subnet
+* Security Group: <prefix>-security-group
+* Instance Tag:
+    - Key: Name
+    - Value: <prefix>-web-server
+* IAM Instance Profile: Attach the `<prefix>-ssm-role` created in Step 1. 
 
-Step 4: S3 Asset Download
-What Lambda looks for: The presence of the website code on the candidate's server.
+-------------------------------------------------------------------------------
+3. NETWORKING & EXTERNAL ROUTING
+-------------------------------------------------------------------------------
+* Task: Your server must successfully register and show an 'Online' 
+  connection status within the AWS Systems Manager (SSM) fleet view to be able to access the server.
+* Your network resources
+* Subnet:
+    - Key: Name
+    - Value: <prefix>-subnet
+* Security Group:
+    - Key: Name
+    - Value: <prefix>-security-group
+* Route Table:
+    - Key: Name
+    - Value: <prefix>-route-table
 
-Passing Condition: Lambda sends an internal SSM RunCommand to the instance executing the shell check: [ -f /home/ssm-user/index.html ]. To pass, the terminal output returned to Lambda must explicitly contain the string FOUND.
+-------------------------------------------------------------------------------
+4. ARTIFACT DEPLOYMENT
+-------------------------------------------------------------------------------
+* Securely connect to your server instance. 
+* Task: Download the static website configuration asset from the root of the 
+  designated Shared S3 Assets Bucket.
+* Destination Path: The retrieved file (`index.html`) must be cleanly placed 
+  directly inside the default Apache directory on your instance file system at:
+  `/var/www/html/index.html`
 
-Step 5: Apache Public Web Server
-What Lambda looks for: A working, publicly reachable website.
+-------------------------------------------------------------------------------
+5. PUBLIC WEB PRODUCTION SERVICE
+-------------------------------------------------------------------------------
+* Task: Web Server: Install, configure, and initialize the Apache public web engine 
+  on your host machine.
+* Goal: Your hosted index page must render smoothly and return a 
+  clean HTTP 200 response code when reached publicly via `http://<your-public-ip>`.
 
-Passing Condition 1: The candidate's EC2 instance must have a valid PublicIpAddress assigned.
-
-Passing Condition 2: The Lambda function runs a standard Python network request (urllib.request.urlopen) targeting http://<candidate-public-ip>. The request must return a successful HTTP status code of 200 within a 3-second timeout window. (This automatically proves Apache is running, the file was moved to /var/www/html/, and Inbound Port 80 is wide open in the Security Group).
-
-TO RUN LAMBDA FUNCTION 
-1. In Lambda Function > Test
-2. Create Test Event
-
-Event JSON:
-{
-  "prefix": "tavera-timothy"
-}
-3. Save Test Event and Run
-
-
-Cleanup after a candidate is done
-1. Delete EC2 instance
-2. Delete IAM Role
+-------------------------------------------------------------------------------
+6. SUBMISSION
+-------------------------------------------------------------------------------
+When you have verified that your service is completely running and accessible from the 
+internet, inform the proctor. Do not terminate or modify your environment until your 
+results have been confirmed by the proctor.
+===============================================================================
