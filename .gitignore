@@ -4,3 +4,4 @@
 .terraform.*
 test-event.py
 lambda_function.zip
+credentials.csv

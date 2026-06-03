@@ -14,6 +14,7 @@ names, tags, and configurations must match your assigned candidate prefix exactl
 0. ASSIGNED PARAMETERS
 -------------------------------------------------------------------------------
 * Your Unique Candidate Prefix: [lastname-firstname, e.g., tavera-timothy]
+* Credentials: [PROCTOR WILL PROVIDE]
 * Target AWS Region: ap-southeast-1
 * Shared S3 Assets Bucket: [PROCTOR WILL PROVIDE]
 

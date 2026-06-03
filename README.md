@@ -65,14 +65,16 @@ Open your terminal or CloudShell instance and navigate to the project root direc
 
 ```cd /path/to/your/aws-intern-challenge```
 
-### Step 2: Configure Candidate Names (```terraform.tfvars```)
-Create or edit your local ```terraform.tfvars``` file to list out the prefixes of the candidates you want to prepare sandboxes for:
+### Step 2: Configure Candidate Credentials and Names (```terraform.tfvars```) 
+Create or edit your local ```terraform.tfvars``` file to list out the prefixes of the candidates you want to prepare sandboxes for and the count of IAM Users to be created for their login credentilas:
 ```
 candidates = [
   "lastname1-firstname1",
   "lastname2-firstname2",
-  "lastname3-firstname3""
+  "lastname3-firstname3"
 ]
+
+user-count = 3
 ```
 ### Step 3: Initialize Terraform
 Run the initialization command. This downloads the necessary AWS provider plugins and sets up the local state tracking mechanism:
@@ -90,7 +92,7 @@ Deploy the architecture into your AWS account. This step will provision the cent
 
 ```terraform apply```
 
-Note: Wait 1–2 minutes for the deployment to finish. Once complete, Terraform will output the configuration data, including your central Lambda function ARN and the specific S3 bucket name.
+Note: Wait 1–2 minutes for the deployment to finish. Once complete, Terraform will output the configuration data, including your central Lambda function ARN and the specific S3 bucket name. Credentials CSV will be created for the Login Credentials of the candidates.
 
 ### Step 6: Cleanup
 
