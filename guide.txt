@@ -39,6 +39,6 @@ Event JSON:
 3. Save Test Event and Run
 
 
-Cleanup
+Cleanup after a candidate is done
 1. Delete EC2 instance
 2. Delete IAM Role
