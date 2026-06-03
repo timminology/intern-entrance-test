@@ -16,32 +16,36 @@ The project implements a classic hub-and-spoke administration model within a sin
 ## 🧪 Infrastructure Validation Flow
 The grading script evaluates candidate implementations sequentially through the following logical flow:
 
-[Candidate Prefix Input] 
-       │
-       ▼
-┌──────────────────────────────┐
-│  Step 1: Verify IAM Role     │ ──(Failed)──► [FAIL / STOP]
-└──────────────────────────────┘
-       │ (Passed)
-       ▼
-┌──────────────────────────────┐
-│  Step 2: Audit EC2 Instance  │ ──(Failed)──► [FAIL / SKIP REMAINING]
-└──────────────────────────────┘
-       │ (Passed)
-       ▼
-┌──────────────────────────────┐
-│  Step 3: Test Routing & SSM  │ ──(Failed)──► [FAIL / SKIP REMAINING]
-└──────────────────────────────┘
-       │ (Passed)
-       ▼
-┌──────────────────────────────┐
-│  Step 4: Check S3 Assets     │ ──(Failed)──► [FAIL / CONTINUE]
-└──────────────────────────────┘
-       │ (Passed/Failed)
-       ▼
-┌──────────────────────────────┐
-│  Step 5: Hit Port 80 Web     │ ──► [GENERATE COMPLETE REPORT CARD]
-└──────────────────────────────┘
+```mermaid
+graph TD
+    %% Define Styles
+    classDef startEnd fill:#f9f,stroke:#333,stroke-width:2px;
+    classDef pass fill:#d4edda,stroke:#28a745,stroke-width:2px,color:#155724;
+    classDef fail fill:#f8d7da,stroke:#dc3545,stroke-width:2px,color:#721c24;
+    classDef process fill:#e2e3e5,stroke:#383d41,stroke-width:2px;
+
+    Start([Candidate Prefix Input]) --> Step1[Step 1: Verify IAM Role]
+    
+    %% Step 1 Logic
+    Step1 -->|Passed| Step2[Step 2: Audit EC2 Instance]
+    Step1 -->|Failed| FailStop[FAIL / STOP Execution]:::fail
+    
+    %% Step 2 Logic
+    Step2 -->|Passed| Step3[Step 3: Test Routing & SSM]
+    Step2 -->|Failed| FailSkip1[FAIL / SKIP REMAINING]:::fail
+    
+    %% Step 3 Logic
+    Step3 -->|Passed| Step4[Step 4: Check S3 Assets]
+    Step3 -->|Failed| FailSkip2[FAIL / SKIP REMAINING]:::fail
+    
+    %% Step 4 Logic
+    Step4 -->|Passed| Step5[Step 5: Hit Port 80 Web]
+    Step4 -->|Failed| Step5Fail[Step 5: Hit Port 80 Web]
+    
+    %% Step 5 Logic
+    Step5 --> Report[GENERATE COMPLETE REPORT CARD]:::pass
+    Step5Fail --> Report
+```
 ## 🛠️ Technology Stack
 <ins>Infrastructure as Code</ins>: Terraform (for provisioning the baseline shared assets, S3 source buckets, and the core grading Lambda).
 
