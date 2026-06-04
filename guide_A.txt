@@ -1,0 +1,68 @@
+===============================================================================
+                       AWS INFRASTRUCTURE CHALLENGE
+                            CANDIDATE INSTRUCTIONS
+                                    SET A
+===============================================================================
+
+Welcome to the Cloud Internship practical evaluation. You are tasked with 
+building a public-facing, single-instance web architecture within AWS according 
+to the strict structural specifications detailed below. 
+
+Your environment will be programmatically audited upon completion. All resource 
+names, tags, and configurations must match your assigned candidate prefix exactly.
+
+-------------------------------------------------------------------------------
+0. ASSIGNED PARAMETERS
+-------------------------------------------------------------------------------
+* Your Unique Candidate Prefix: [lastname-firstname, e.g., tavera-timothy]
+* Credentials: [PROCTOR WILL PROVIDE]
+* Target AWS Region: ap-southeast-1
+
+Throughout this document, replace '<prefix>' with your actual assigned identifier.
+
+-------------------------------------------------------------------------------
+TASK 1: READING FILES IN LINUX
+-------------------------------------------------------------------------------
+Open AWS CloudShell (the terminal icon in the top right header bar).
+Find the needed information
+
+* Get the Model Name of the CPU
+
+
+👉 ACTION REQUIRED: Write down the whole line from your terminal to be submitted 
+   to your proctor.
+
+-------------------------------------------------------------------------------
+TASK 2: EDITTING FILES IN LINUX
+-------------------------------------------------------------------------------
+Inside your active AWS CloudShell session, execute your assigned option:
+* Append the text "127.0.0.1 <prefix>-testsite.local" to the end of 
+           the file `/etc/hosts`
+
+-------------------------------------------------------------------------------
+TASK 3: VIRTUAL MACHINE PROVISIONING
+-------------------------------------------------------------------------------
+Using the EC2 Console, launch a virtual machine using these baseline specs:
+* EC2 Instance Type: t3.micro
+* Operating System (AMI): Amazon Linux 2023
+* Subnet: <prefix>-subnet
+* Security Group: <prefix>-security-group
+* Instance Tag:
+    - Key: Name
+    - Value: <prefix>-web-server
+
+-------------------------------------------------------------------------------
+TASK 4: CLOUD STORAGE
+-------------------------------------------------------------------------------
+Perform the following task in S3
+* Download the text file from your assigned S3 Bucket, 
+            record its content for submission, 
+            and completely delete the bucket from the AWS account.
+
+-------------------------------------------------------------------------------
+TASK 5: CLOUD MANAGEMENT
+-------------------------------------------------------------------------------
+Create an IAM Role that would allow you to access the EC2 instance without the use of SSH.
+* Role Name (Exact): <prefix>-ssm-role
+
+===============================================================================

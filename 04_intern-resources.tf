@@ -1,25 +1,25 @@
 # =====================================================================
-# 1. SHARED S3 STORAGE (Common asset source)
+# 1. CANDIDATE S3 STORAGE (Automation & File Targets)
 # =====================================================================
-resource "aws_s3_bucket" "shared_assets" {
-  bucket_prefix = "intern-challenge-shared-assets-"
-  force_destroy = true
+# Dynamic, per-candidate private storage sandboxes
+resource "aws_s3_bucket" "candidate_archive" {
+  for_each      = local.candidates
+  bucket        = "${each.key}-archive-bucket"
+  force_destroy = true 
 }
 
-resource "aws_s3_bucket_public_access_block" "private_gate" {
-  bucket = aws_s3_bucket.shared_assets.id
-
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
+# 1. Generate a single random hex string for the current batch deployment
+resource "random_id" "batch-flag" {
+  byte_length = 8
 }
 
-resource "aws_s3_object" "index_html" {
-  bucket       = aws_s3_bucket.shared_assets.id
-  key          = "index.html"
-  content      = "<h1>Hello World! Candidate Web Server Is Working.</h1>"
-  content_type = "text/html"
+# 2. Seeds the exact same flag into every candidate's archive bucket
+resource "aws_s3_object" "flag-file" {
+  for_each     = local.candidates
+  bucket       = aws_s3_bucket.candidate_archive[each.key].id
+  key          = "flag.txt"
+  content      = "SECRET_MSG_{BATCH_${random_id.batch-flag.hex}}"
+  content_type = "text/plain"
 }
 
 # =====================================================================
@@ -57,13 +57,15 @@ resource "aws_subnet" "candidate_subnet" {
   tags = { Name = "${each.key}-subnet" }
 }
 
-# Dedicated Route Table per candidate (NOW COMPLETELY BLANK)
-# The candidate must manually add the 0.0.0.0/0 route pointing to the IGW!
+# Dedicated Route Table per candidate
 resource "aws_route_table" "candidate_rt" {
   for_each = local.candidates
   vpc_id   = aws_vpc.shared_vpc.id
 
-  # Note: The route block is empty. This forces candidates to learn routing rules.
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
 
   tags = { Name = "${each.key}-route-table" }
 }
@@ -82,11 +84,25 @@ resource "aws_security_group" "candidate_sg" {
   description = "Security Group for ${each.key}"
   vpc_id      = aws_vpc.shared_vpc.id
 
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"] # HTTP Access
+  }
+
+  ingress {
+    from_port   = 443 
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"] # HTTPS Access
+  }
+  
   egress {
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"] # Required for SSM agent outbound tracking handshake
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   tags = { Name = "${each.key}-security-group" }

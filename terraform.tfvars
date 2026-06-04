@@ -1,1 +1,1 @@
-candidate_names = ["candidate1"]
+candidate_names = ["tavera-timothy"]

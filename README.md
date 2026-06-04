@@ -1,20 +1,21 @@
 # 📋 Project Overview
-This repository houses the automated evaluation and infrastructure framework for the AWS Cloud Internship Challenge. The project is split into two primary components: a multi-tenant candidate sandbox environment and an automated, serverless grading engine.
+This repository houses the automated evaluation and infrastructure framework for the **AWS Cloud Foundations Internship Challenge**. The framework is engineered to uncover raw, high-potential talent with minimal to no prior cloud experience by evaluating logical problem-solving, attention to detail, and general technical adaptability.
 
-The core objective of the challenge is to evaluate a candidate's practical understanding of core AWS networking, security profiles, compute provisioning, and systems management configurations.
+The project is split into two primary components: a pre-baked, multi-tenant candidate sandbox environment and an automated, serverless grading engine.
 
 Time Limit per candidate: **30 minutes**\
-Minimum Passed criteria to move to the next stage: **Step 3**
+Minimum Passed Tasks to move to the next stage: **3/5**
 
 ## 🏗️ Architecture Blueprint
 The project implements a classic hub-and-spoke administration model within a single AWS region:
 
-<ins>The Spoke (Candidate Infrastructure)</ins>: Each candidate is allocated an isolated, identical environment segmented by a unique identifier (prefix). They are tasked with manually building a secure IAM role, launching an EC2 instance, modifying a custom VPC Route Table to grant outbound public access, and pulling specific static website assets from a secure S3 bucket to serve publicly over Apache.
+The project implements a classic hub-and-spoke administration model within a single AWS region, streamlined specifically to eliminate overwhelming networking blockers for beginners:
 
-<ins>The Hub (The Grading Suite)</ins>: A central AWS Lambda function (central-candidate-grader) acts as an automated proctor. When invoked with a candidate's prefix payload, it uses the AWS SDK (boto3) to dynamically discover, ping, and run remote verification scripts on the candidate's environment via AWS Systems Manager (SSM), outputting a real-time report card.
+* **The Spoke (Candidate Infrastructure):** Each candidate is allocated an isolated, pre-routed public subnet (`<prefix>-subnet`) and a preset firewall group (`<prefix>-archive-bucket`). Candidates perform quick platform validation tasks via AWS CloudShell, launch a basic virtual machine, assign an IAM service profile, and manage a storage tracking sandbox (`<prefix>-archive-bucket`) according to their assigned anti-leakage option variant (**Option A** or **Option B**).
+* **The Hub (The Grading Suite):** A central AWS Lambda function (`central-candidate-grader`) acts as an automated proctor. When triggered with a candidate's prefix and option variant, it uses the AWS SDK (`boto3`) to dynamically audit the candidate's IAM roles, instance run states, and S3 storage lifecycle setups, generating an instant, objective evaluation report.
 
 ## 🧪 Infrastructure Validation Flow
-The grading script evaluates candidate implementations sequentially through the following logical flow:
+The grading engine runs **independent, modular checks**. A failure on one task will not cascade or prevent a candidate from scoring points on others.
 
 ```mermaid
 graph TD
@@ -24,28 +25,34 @@ graph TD
     classDef fail fill:#f8d7da,stroke:#dc3545,stroke-width:2px,color:#721c24;
     classDef process fill:#e2e3e5,stroke:#383d41,stroke-width:2px;
 
-    Start([Candidate Prefix Input]) --> Step1[Step 1: Verify IAM Role]
+    Start([Proctor Triggers Grader]) --> Init[Parse Candidate Prefix & Variant]
     
-    %% Step 1 Logic
-    Step1 -->|Passed| Step2[Step 2: Audit EC2 Instance]
-    Step1 -->|Failed| FailStop[FAIL / STOP Execution]:::fail
-    
-    %% Step 2 Logic
-    Step2 -->|Passed| Step3[Step 3: Test Routing & SSM]
-    Step2 -->|Failed| FailSkip1[FAIL / SKIP REMAINING]:::fail
-    
-    %% Step 3 Logic
-    Step3 -->|Passed| Step4[Step 4: Check S3 Assets]
-    Step3 -->|Failed| FailSkip2[FAIL / SKIP REMAINING]:::fail
-    
-    %% Step 4 Logic
-    Step4 -->|Passed| Step5[Step 5: Hit Port 80 Web]
-    Step4 -->|Failed| Step5Fail[Step 5: Hit Port 80 Web]
-    
-    %% Step 5 Logic
-    Step5 --> Report[GENERATE COMPLETE REPORT CARD]:::pass
-    Step5Fail --> Report
+    %% Task 3 Audit
+    Init --> T3{Task 3: EC2 Active?}
+    T3 -->|Yes: Running & Named| T3Pass[Task 3: PASSED]:::pass
+    T3 -->|No: Missing/Stopped| T3Fail[Task 3: FAILED]:::fail
+
+    %% Task 4 Audit
+    Init --> T4Var{Check Variant Type}
+    T4Var -->|Variant A| T4A{Bucket Deleted?}
+    T4A -->|Yes: 404/NoSuchBucket| T4APass[Task 4: PASSED]:::pass
+    T4A -->|No: Bucket Exists| T4AFail[Task 4: FAILED]:::fail
+
+    T4Var -->|Variant B| T4B{1-Day Lifecycle Rule?}
+    T4B -->|Yes: Valid Rule Config| T4BPass[Task 4: PASSED]:::pass
+    T4B -->|No: Mismatch/Missing| T4BFail[Task 4: FAILED]:::fail
+
+    %% Task 5 Audit
+    Init --> T5{Task 5: IAM Role Ok?}
+    T5 -->|Yes: Exists with Core SSM Policy| T5Pass[Task 5: PASSED]:::pass
+    T5 -->|No: Missing Role or Policy| T5Fail[Task 5: FAILED]:::fail
+
+    %% Compilation
+    T3Pass & T3Fail & T4APass & T4AFail & T4BPass & T4BFail & T5Pass & T5Fail --> Report[COMPILE EVALUATION REPORT CARD]:::process
 ```
+
+### Note: Tasks 1 and 2 run purely inside the candidate's local CloudShell session environment and are validated directly by the proctor via written or email.
+
 ## 🛠️ Technology Stack
 <ins>Infrastructure as Code</ins>: Terraform (for provisioning the baseline shared assets, S3 source buckets, and the core grading Lambda).
 
@@ -105,14 +112,21 @@ After the exam, cleanup all created resources by running the following command:
 Note: Wait 1–2 minutes for the deployment to finish. Once complete, validate in the AWS Account that all resources are removed.
 
 
-# 🔑 Step-by-Step Passing Conditions
+# 🔑 Task Passing Conditions
 
-## Step 1: IAM Role Creation
-<ins>What Lambda looks for</ins> : An IAM Role named exactly **\<prefix>-ssm-role**.
+## Task 1: Reading Files in Linux
+<ins>Passing Condition (Set A)</ins>: The body of the email must contain the precise, unique CPU model string retrieved from CloudShell (e.g., containing strings like `AMD EPYC` or `Intel Xeon` depending on the underlying AWS CloudShell host architecture).
 
-<ins>Passing Condition</ins>: The role must exist, and its list of attached policies must include the AWS-managed policy **AmazonSSMManagedInstanceCore**.
+<ins>Passing Condition (Set B)</ins>: The body of the email must contain the exact platform declaration string copied from the environment metadata file: `PLATFORM_ID="amzn"`.
 
-## Step 2: EC2 Provisioning Verification
+## Task 2: Editting Files in Linux
+<ins>What Proctor looks for</ins>: The correct structural file modification inside the candidate's live AWS CloudShell storage environment.
+
+<ins>Passing Condition (Set A)</ins>: The candidate must successfully append a local host mapping string to the network configuration file. The last line of `/etc/hosts` must read exactly: `127.0.0.1 <prefix>-testsite.local`.
+
+<ins>Passing Condition (Set B)</ins>: The candidate must successfully append a custom greeting message string to the message-of-the-day template. The last line of `/etc/motd` must read exactly: `Welcome to <prefix> Cloud Sandbox Server`.
+
+## Task 3: EC2 Provisioning Verification
 <ins>What Lambda looks for</ins>: A running EC2 instance with an active tag where 
 
 ```
@@ -120,26 +134,19 @@ Key=Name
 Value=<prefix>-web-server
 ```
 
-<ins>Passing Condition</ins>: The instance's IamInstanceProfile configuration must be active and mapped directly to the <prefix>-ssm-role created in Step 1.
+<ins>Passing Condition</ins>: The must have the correct **Name Tag** and is running the set specifications.
 
-## Step 3: Route Table IGW Routing Setup
-<ins>What Lambda looks for</ins>: A Route Table tagged with Name=\<prefix>-route-table.
+## Task 4: Storage & Deletion Management
+<ins>What Lambda looks for</ins>: The final structural state of the candidate's personal S3 sandbox resource bucket named `<prefix>-archive-bucket`.
 
-<ins>Passing Condition 1</ins>: The Route Table's routing array must contain a destination for ```0.0.0.0/0``` targeting an active Internet Gateway ID (e.g., igw-xxxxxxxx).
+<ins>Passing Condition (Option A)</ins>: The Lambda function issues a backend `head_bucket` API call targeting the resource. To pass, AWS must throw a `NoSuchBucket` error code (404), proving the candidate successfully retrieved the file and completely wiped the storage infrastructure to prevent ongoing cloud costs. *(The proctor will also check that the candidate extracted the exact batch-generated `SECRET_MSG` text string)*.
 
-<ins>Passing Condition 2</ins>: The AWS Systems Manager service must report the instance's PingStatus as Online. (This proves the outbound network path to the AWS SSM endpoints is fully functional).
+<ins>Passing Condition (Option B)</ins>: The Lambda function issues a `get_bucket_lifecycle_configuration` API call against the active bucket. To pass, the evaluation script must find an enabled rule matching the ID string `<prefix>-expire-rule` with its active `Expiration` threshold parameters set exactly to `Days = 1`.
 
-## Step 4: S3 Asset Download
-<ins>What Lambda looks for</ins>: The presence of the website code on the candidate's server.
+## Task 5: IAM Role Creation
+<ins>What Lambda looks for</ins> : An IAM Role named exactly **\<prefix>-ssm-role**.
 
-<ins>Passing Condition</ins>: Lambda sends an internal SSM RunCommand to the instance executing the shell check: ```[ -f /var/www/html/index.html ]```. To pass, the terminal output returned to Lambda must explicitly contain the string FOUND.
-
-## Step 5: Apache Public Web Server
-<ins>What Lambda looks for</ins>: A working, publicly reachable website.
-
-<ins>Passing Condition 1</ins>: The candidate's EC2 instance must have a valid PublicIpAddress assigned.
-
-<ins>Passing Condition 2</ins>: The Lambda function runs a standard Python network request (urllib.request.urlopen) targeting http://\<candidate-public-ip>. The request must return a successful HTTP status code of 200 within a 3-second timeout window. (This automatically proves Apache is running, the file was moved to /var/www/html/, and Inbound Port 80 is wide open in the Security Group).
+<ins>Passing Condition</ins>: The role must exist, and its list of attached policies must include the AWS-managed policy **AmazonSSMManagedInstanceCore**.
 
 ## To Run Lambda Checker Function 
 1. In Lambda Function > Test
@@ -148,6 +155,7 @@ Value=<prefix>-web-server
 ```Event JSON:
 {
   "prefix": "tavera-timothy"
+  "variant": "<A | B>"
 }
 ```
 3. Save Test Event and Run

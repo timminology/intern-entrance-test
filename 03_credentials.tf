@@ -1,7 +1,3 @@
-# variable "user-count" {
-#   default = 1
-# }
-
 resource "aws_iam_group" "candidate" {
   name = "intern-candidate"
   path = "/"
@@ -22,9 +18,14 @@ resource "aws_iam_group_policy_attachment" "ssm-access" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMFullAccess"
 }
 
-resource "aws_iam_group_policy_attachment" "s3-read-only" {
+resource "aws_iam_group_policy_attachment" "s3-access" {
   group      = aws_iam_group.candidate.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
+  policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
+}
+
+resource "aws_iam_group_policy_attachment" "cloudshell-access" {
+  group      = aws_iam_group.candidate.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSCloudShellFullAccess"
 }
 
 module "iam-users" {

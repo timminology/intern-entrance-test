@@ -1,11 +1,7 @@
 # =====================================================================
 # 5. ENVIRONMENT OUTPUT DATA
 # =====================================================================
-output "common_s3_bucket_name" {
-  value = aws_s3_bucket.shared_assets.id
-}
-
-output "shared_internet_gateway_id" {
-  description = "Provide this ID to the candidates so they can route their traffic to it"
-  value       = aws_internet_gateway.igw.id
+output "current_batch_secret_flag" {
+  description = "The single unified flag content seeded into all candidate buckets for this batch."
+  value       = "SECRET_MSG_{BATCH_${random_id.batch-flag.hex}}"
 }
