@@ -54,13 +54,14 @@ graph TD
 ### Note: Tasks 1 and 2 run purely inside the candidate's local CloudShell session environment and are validated directly by the proctor via written or email.
 
 ## 🛠️ Technology Stack
-<ins>Infrastructure as Code</ins>: Terraform (for provisioning the baseline shared assets, S3 source buckets, and the core grading Lambda).
 
-<ins>Compute & Execution</ins>: AWS Lambda (Python), running boto3.
+<ins>Infrastructure as Code</ins>: Terraform (used for provisioning the pre-baked baseline VPC networking topology, automated grading Lambda function, random flag generation entities, and candidate sandbox target allocations).
 
-<ins>Configuration Management</ins>: AWS Systems Manager (SSM) Agent for secure, agent-based remote command execution without requiring open SSH ports.
+<ins>Compute & Execution</ins>: AWS Lambda (Python 3.11) utilizing the native AWS SDK for Python (`boto3`) to dynamically query, describe, and audit target API components across candidate infrastructure environments.
 
-<ins>Hosting Ecosystem</ins>: Amazon EC2 (Amazon Linux), Amazon VPC, Amazon S3.
+<ins>Environment Interaction Tools</ins>: AWS CloudShell (provides a browser-based, pre-authenticated Linux terminal environment for candidates to complete local system diagnostics and customization exercises without complex configuration).
+
+<ins>Hosting & Storage Ecosystem</ins>: Amazon EC2 (running Amazon Linux 2023 for student instance deployments), Amazon VPC (supplying isolated networks), AWS IAM (handling identity profiles), and Amazon S3 (driving candidate storage lifecycle and object management challenges).
 
 # 🛠️ Environment Initialization
 Follow these steps to initialize, configure, and deploy the central evaluation framework into your AWS account using Terraform.
